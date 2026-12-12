@@ -1,0 +1,10 @@
+﻿{
+    "Name":  "Xprinter XP-365B #2",
+    "FormName":  "USER",
+    "PaperWidth":  650,
+    "PaperLength":  250,
+    "Orientation":  1,
+    "PrintQuality":  203,
+    "HorizontalResolution":  203,
+    "VerticalResolution":  203
+}

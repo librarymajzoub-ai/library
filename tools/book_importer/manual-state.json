@@ -1,0 +1,16 @@
+{
+  "status": "ready",
+  "rows": [
+    {
+      "barcode": "9789953051642",
+      "title": "عصابة النشالين",
+      "description": "",
+      "price": "11.5",
+      "quantity": 0,
+      "book_subcategory_id": ""
+    }
+  ],
+  "warnings": [],
+  "error": null,
+  "updated_at": "2026-04-29T19:37:27.673651Z"
+}

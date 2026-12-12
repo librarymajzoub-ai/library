@@ -1,0 +1,63 @@
+services:
+  - type: web
+    name: al-maaref-library
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    preDeployCommand: php artisan migrate --force
+    initialDeployHook: php artisan app:ensure-admin
+    autoDeployTrigger: commit
+    numInstances: 1
+    disk:
+      name: library-files
+      mountPath: /var/www/html/storage/app
+      sizeGB: 1
+    envVars:
+      - key: APP_NAME
+        value: Al Maaref Majzoub Library
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: ADMIN_NAME
+        value: Administrator
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: warning
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_URL
+        fromDatabase:
+          name: al-maaref-library-db
+          property: connectionString
+      - key: DB_SSLMODE
+        value: require
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: background
+      - key: FILESYSTEM_DISK
+        value: local
+
+databases:
+  - name: al-maaref-library-db
+    databaseName: al_maaref_library
+    user: al_maaref_library
+    region: frankfurt
+    plan: basic-256mb
