@@ -376,10 +376,17 @@
             <div class="app-nav-group">
                 <span class="app-nav-label">Registry</span>
                 <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard*') ? 'is-active' : '' }}"><i class="bi bi-house-door"></i><span>Dashboard</span></a>
+                @can('manage-customers')<a href="{{ route('customers.index') }}" class="{{ request()->routeIs('customers.*') ? 'is-active' : '' }}"><i class="bi bi-person-vcard"></i><span>Customers</span></a>@endcan
+                @can('manage-suppliers')<a href="{{ route('suppliers.index') }}" class="{{ request()->routeIs('suppliers.*') ? 'is-active' : '' }}"><i class="bi bi-truck"></i><span>Suppliers</span></a>@endcan
                 @can('manage-partners')
-                    <a href="{{ route('partners.index') }}" class="{{ request()->routeIs('partners.index', 'partners.show', 'partners.edit') ? 'is-active' : '' }}"><i class="bi bi-people-fill"></i><span>Business Partners</span></a>
-                    <a href="{{ route('partners.create') }}" class="{{ request()->routeIs('partners.create') ? 'is-active' : '' }}"><i class="bi bi-person-plus"></i><span>Add New Partner</span></a>
-                    <a href="{{ route('partners.association') }}" class="{{ request()->routeIs('partners.association') ? 'is-active' : '' }}"><i class="bi bi-link-45deg"></i><span>Link Existing Accounts</span></a>
+                    <a href="{{ route('partners.index') }}" class="{{ request()->routeIs('partners.*') ? 'is-active' : '' }}"><i class="bi bi-people-fill"></i><span>Business Partners</span></a>
+                    @if(request()->routeIs('partners.*'))
+                        <div class="app-nav-subnav" aria-label="Business Partners actions">
+                            <a href="{{ route('partners.index') }}" class="{{ request()->routeIs('partners.index', 'partners.show', 'partners.edit') ? 'is-active' : '' }}"><i class="bi bi-list-ul"></i><span>All Partners</span></a>
+                            <a href="{{ route('partners.create') }}" class="{{ request()->routeIs('partners.create') ? 'is-active' : '' }}"><i class="bi bi-person-plus"></i><span>Add New Partner</span></a>
+                            <a href="{{ route('partners.association') }}" class="{{ request()->routeIs('partners.association') ? 'is-active' : '' }}"><i class="bi bi-link-45deg"></i><span>Link Existing Accounts</span></a>
+                        </div>
+                    @endif
                 @endcan
                 @can('manage-books')<a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*', 'bookSubcategories.*', 'book-education.*') ? 'is-active' : '' }}"><i class="bi bi-journal-bookmark"></i><span>Books</span></a>@endcan
                 @can('manage-stationery')<a href="{{ route('stationeries.index') }}" class="{{ request()->routeIs('stationeries.*', 'stationery-subcategories.*') ? 'is-active' : '' }}"><i class="bi bi-pencil-square"></i><span>Stationery</span></a>@endcan
@@ -1737,6 +1744,11 @@
         .app-nav a:hover { background:var(--burgundy-50);color:var(--burgundy-800); }
         .app-nav a.is-active { background:var(--burgundy-100);border-left-color:var(--burgundy-800);color:var(--burgundy-800);font-weight:800; }
         .app-nav a.is-active i { color:var(--burgundy-800); }
+        .app-nav-subnav { margin: -3px 0 7px 20px; padding: 3px 0 3px 12px; border-left: 1px solid #d9dde3; }
+        .app-nav-subnav a { gap: 9px; padding: 8px 12px; border-left: 3px solid transparent; font-size: .76rem; font-weight: 600; }
+        .app-nav-subnav a i { width: 17px; font-size: .85rem; }
+        .app-nav-subnav a.is-active { background: #fbf5f7; border-left-color: var(--burgundy-700); color: var(--burgundy-800); }
+        .app-nav-subnav a.is-active i { color: var(--burgundy-800); }
         .app-logout-form { margin-top:auto;border-top:1px solid var(--ui-line);padding:10px 0; }
         .app-logout-form button:hover { background:#fff1f2;color:var(--ui-danger); }
 

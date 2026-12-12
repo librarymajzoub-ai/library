@@ -98,6 +98,14 @@
                     </select>
                 </div>
                 <div class="books-filter-short">
+                    <label class="field-label mb-2">Cover Image</label>
+                    <select name="image_status" class="inv-input">
+                        <option value="">All covers</option>
+                        <option value="missing" @selected(request('image_status') === 'missing')>Without cover</option>
+                        <option value="present" @selected(request('image_status') === 'present')>With cover</option>
+                    </select>
+                </div>
+                <div class="books-filter-short">
                     <label class="field-label mb-2">Title Check</label>
                     <select name="duplicates_only" class="inv-input">
                         <option value="">All Titles</option>

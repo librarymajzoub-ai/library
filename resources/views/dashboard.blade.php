@@ -826,6 +826,10 @@
         html[data-theme="burgundy"] .sidebar a i { width:20px;text-align:center;color:#707985;font-size:1rem; }
         html[data-theme="burgundy"] .sidebar a:hover { background:var(--burgundy-50) !important;color:var(--burgundy-800) !important;transform:none; }
         html[data-theme="burgundy"] .sidebar a.dashboard-active { background:var(--burgundy-100) !important;border-left-color:var(--burgundy-800);color:var(--burgundy-800) !important;font-weight:800; }
+        html[data-theme="burgundy"] .sidebar-subnav { margin: -2px 0 6px 20px; padding: 3px 0 3px 12px; border-left: 1px solid var(--ui-line); }
+        html[data-theme="burgundy"] .sidebar-subnav a { gap: 9px; padding: 8px 12px; border-left: 3px solid transparent; font-size: .74rem; font-weight: 600; }
+        html[data-theme="burgundy"] .sidebar-subnav a i { width: 17px; font-size: .85rem; }
+        html[data-theme="burgundy"] .sidebar-subnav a.dashboard-active { background:var(--burgundy-50) !important;border-left-color:var(--burgundy-700);color:var(--burgundy-800) !important; }
         html[data-theme="burgundy"] .sidebar form { margin-top:auto !important;padding-top:10px;border-top:1px solid var(--ui-line); }
         html[data-theme="burgundy"] .btn-logout { border:0;border-left:4px solid transparent;border-radius:0;background:#fff;color:#3f4650;padding:10px 18px;text-align:left;font-size:.8rem;font-weight:650; }
         html[data-theme="burgundy"] .btn-logout:hover { background:#fff1f2;color:#b42335; }
@@ -1004,6 +1008,16 @@
             <a href="{{ route('dashboard') }}" class="dashboard-active"><i class="bi bi-house-door"></i>{{ __('Dashboard') }}</a>
             @can('manage-customers') <a href="{{ route('customers.index') }}"><i class="bi bi-people"></i>{{ __('Customers') }}</a> @endcan
             @can('manage-suppliers') <a href="{{ route('suppliers.index') }}"><i class="bi bi-building"></i>{{ __('Suppliers') }}</a> @endcan
+            @can('manage-partners')
+                <a href="{{ route('partners.index') }}" class="{{ request()->routeIs('partners.*') ? 'dashboard-active' : '' }}"><i class="bi bi-people-fill"></i>{{ __('Business Partners') }}</a>
+                @if(request()->routeIs('partners.*'))
+                    <div class="sidebar-subnav" aria-label="Business Partners actions">
+                        <a href="{{ route('partners.index') }}" class="{{ request()->routeIs('partners.index', 'partners.show', 'partners.edit') ? 'dashboard-active' : '' }}"><i class="bi bi-list-ul"></i>{{ __('All Partners') }}</a>
+                        <a href="{{ route('partners.create') }}" class="{{ request()->routeIs('partners.create') ? 'dashboard-active' : '' }}"><i class="bi bi-person-plus"></i>{{ __('Add New Partner') }}</a>
+                        <a href="{{ route('partners.association') }}" class="{{ request()->routeIs('partners.association') ? 'dashboard-active' : '' }}"><i class="bi bi-link-45deg"></i>{{ __('Link Existing Accounts') }}</a>
+                    </div>
+                @endif
+            @endcan
             @can('manage-books') <a href="{{ route('books.index') }}"><i class="bi bi-journal-bookmark"></i>{{ __('Books') }}</a> @endcan
             @can('manage-books') <a href="{{ route('legacy-publisher-cleanup.index') }}"><i class="bi bi-search"></i>{{ __('Publisher / Imprint Cleanup') }}</a> @endcan
             @can('manage-stationery') <a href="{{ route('stationeries.index') }}"><i class="bi bi-pencil-square"></i>{{ __('Stationery') }}</a> @endcan
@@ -1074,14 +1088,6 @@
                         </div>
                     </div>
                 @endcan
-                <div class="col-lg-6">
-                    <div class="feature-panel h-100">
-                        <div class="feature-kicker">{{ __('Product Catalog Tool') }}</div>
-                        <div class="feature-title">{{ __('Upload missing product images') }}</div>
-                        <p class="feature-copy">{{ __('Filter books and stationery to find products without an image, then upload one for each item.') }}</p>
-                        <a href="{{ route('missing-product-images.index') }}" class="feature-link">{{ __('Open Missing Image Queue') }}</a>
-                    </div>
-                </div>
             </div>
         @endif
 
