@@ -70,6 +70,14 @@
                     </select>
                 </div>
                 <div class="books-filter-short">
+                    <label class="field-label mb-2">Product Image</label>
+                    <select name="image_status" class="inv-input">
+                        <option value="">All images</option>
+                        <option value="missing" @selected(request('image_status') === 'missing')>Without image</option>
+                        <option value="present" @selected(request('image_status') === 'present')>With image</option>
+                    </select>
+                </div>
+                <div class="books-filter-short">
                     <label class="field-label mb-2">Description Check</label>
                     <select name="duplicates_only" class="inv-input">
                         <option value="">All Items</option>

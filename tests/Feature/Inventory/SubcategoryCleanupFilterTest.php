@@ -103,4 +103,42 @@ class SubcategoryCleanupFilterTest extends TestCase
         $response->assertSee('Stationery In Miscellaneous');
         $response->assertDontSee('Stationery In Proper Category');
     }
+
+    public function test_book_index_can_filter_books_without_a_cover(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        Book::query()->create([
+            'title' => 'Book Without Cover', 'code' => 'BK-NO-COVER', 'quantity' => 1,
+        ]);
+        Book::query()->create([
+            'title' => 'Book With Cover', 'code' => 'BK-COVER', 'quantity' => 1,
+            'image_path' => 'products/books/example.jpg',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('books.index', ['image_status' => 'missing']));
+
+        $response->assertOk();
+        $response->assertSee('Book Without Cover');
+        $response->assertDontSee('Book With Cover');
+    }
+
+    public function test_stationery_index_can_filter_products_without_an_image(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        Stationery::query()->create([
+            'name' => 'Marker Without Image', 'code' => 'ST-NO-IMAGE', 'quantity' => 1,
+        ]);
+        Stationery::query()->create([
+            'name' => 'Marker With Image', 'code' => 'ST-IMAGE', 'quantity' => 1,
+            'image_path' => 'products/stationery/example.jpg',
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('stationeries.index', ['image_status' => 'missing']));
+
+        $response->assertOk();
+        $response->assertSee('Marker Without Image');
+        $response->assertDontSee('Marker With Image');
+    }
 }

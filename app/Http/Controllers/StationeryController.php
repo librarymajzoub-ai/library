@@ -74,6 +74,14 @@ class StationeryController extends Controller
             };
         }
 
+        if ($request->get('image_status') === 'missing') {
+            $query->where(function ($builder) {
+                $builder->whereNull('image_path')->orWhere('image_path', '');
+            });
+        } elseif ($request->get('image_status') === 'present') {
+            $query->whereNotNull('image_path')->where('image_path', '!=', '');
+        }
+
         if ($request->boolean('duplicates_only')) {
             $duplicateNames = (clone $duplicateBaseQuery)->pluck('duplicate_count', 'normalized_name');
 
