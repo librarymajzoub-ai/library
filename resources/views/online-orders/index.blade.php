@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('content')
+<div class="container py-4" style="max-width:1200px;">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4"><div><div class="text-uppercase text-success small fw-bold">Storefront</div><h1 class="h2 mb-2">Online Orders</h1><p class="text-muted mb-0">Review customer order requests before creating the final sale invoice.</p></div><a class="btn btn-outline-secondary" href="{{ route('storefront.home') }}" target="_blank">Open storefront</a></div>
+    <div class="d-flex gap-2 mb-3"><a class="btn btn-sm {{ !$status ? 'btn-success' : 'btn-outline-secondary' }}" href="{{ route('online-orders.index') }}">All</a>@foreach(['pending','confirmed','cancelled'] as $filter)<a class="btn btn-sm {{ $status === $filter ? 'btn-success' : 'btn-outline-secondary' }}" href="{{ route('online-orders.index', ['status' => $filter]) }}">{{ ucfirst($filter) }}</a>@endforeach</div>
+    <div class="card shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Order</th><th>Customer</th><th>Contact</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+        @forelse($orders as $order)<tr><td><strong>{{ $order->order_number }}</strong><div class="small text-muted">{{ $order->created_at?->format('Y-m-d H:i') }}</div></td><td>{{ $order->customer_name }}</td><td>{{ $order->phone }}<div class="small text-muted">{{ $order->email ?: 'No email' }}</div></td><td>{{ $order->items_count }}</td><td>{{ number_format((float) $order->total, 3) }} USD</td><td><span class="badge text-bg-{{ $order->status === 'pending' ? 'warning' : ($order->status === 'confirmed' ? 'success' : 'secondary') }}">{{ ucfirst($order->status) }}</span></td><td><a class="btn btn-sm btn-outline-primary" href="{{ route('online-orders.show', $order) }}">View</a></td></tr>@empty<tr><td colspan="7" class="text-center text-muted py-5">No online orders yet.</td></tr>@endforelse
+    </tbody></table></div><div class="p-3">{{ $orders->links() }}</div></div>
+</div>
+@endsection

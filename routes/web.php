@@ -16,6 +16,7 @@ use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\ItemLabelController;
 use App\Http\Controllers\LegacyPublisherCleanupController;
 use App\Http\Controllers\MissingProductImageController;
+use App\Http\Controllers\OnlineOrderController;
 use App\Http\Controllers\PartnerController;
 use App\Http\Controllers\PriceCheckController;
 use App\Http\Controllers\PriceComparisonController;
@@ -30,6 +31,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StationeryController;
 use App\Http\Controllers\StationerySubcategoryController;
 use App\Http\Controllers\StockController;
+use App\Http\Controllers\StorefrontController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\SupplierDiscountAdjustmentController;
 use App\Http\Controllers\UnifiedProductCatalogController;
@@ -46,8 +48,26 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return auth()->check()
         ? redirect()->route('dashboard')
-        : redirect()->route('login');
-});
+        : app(StorefrontController::class)->index(request());
+})->name('storefront.home');
+Route::get('/shop', [StorefrontController::class, 'index'])->name('storefront.index');
+Route::get('/shop/{type}/{id}', [StorefrontController::class, 'show'])
+    ->whereIn('type', ['book', 'stationery'])
+    ->whereNumber('id')
+    ->name('storefront.product');
+Route::get('/cart', [StorefrontController::class, 'cart'])->name('storefront.cart');
+Route::post('/cart/items', [StorefrontController::class, 'addToCart'])->name('storefront.cart.add');
+Route::patch('/cart/items/{type}/{id}', [StorefrontController::class, 'updateCart'])
+    ->whereIn('type', ['book', 'stationery'])
+    ->whereNumber('id')
+    ->name('storefront.cart.update');
+Route::delete('/cart/items/{type}/{id}', [StorefrontController::class, 'removeFromCart'])
+    ->whereIn('type', ['book', 'stationery'])
+    ->whereNumber('id')
+    ->name('storefront.cart.remove');
+Route::get('/checkout', [StorefrontController::class, 'checkout'])->name('storefront.checkout');
+Route::post('/checkout', [StorefrontController::class, 'placeOrder'])->name('storefront.checkout.place');
+Route::get('/order/{onlineOrder}/success', [StorefrontController::class, 'success'])->name('storefront.order-success');
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
@@ -180,6 +200,15 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('invoices', InvoiceController::class)
         ->middleware('can:manage-invoices');
+    Route::get('online-orders', [OnlineOrderController::class, 'index'])
+        ->middleware('can:manage-invoices')
+        ->name('online-orders.index');
+    Route::get('online-orders/{onlineOrder}', [OnlineOrderController::class, 'show'])
+        ->middleware('can:manage-invoices')
+        ->name('online-orders.show');
+    Route::patch('online-orders/{onlineOrder}/status', [OnlineOrderController::class, 'updateStatus'])
+        ->middleware('can:manage-invoices')
+        ->name('online-orders.status');
 
     Route::middleware('can:manage-invoices')->group(function () {
         Route::get('/daily-sales', [DailySaleController::class, 'index'])->name('daily-sales.index');

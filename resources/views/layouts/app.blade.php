@@ -400,6 +400,7 @@
                 @can('manage-invoices')<a href="{{ route('daily-sales.index') }}" class="{{ request()->routeIs('daily-sales.*') ? 'is-active' : '' }}"><i class="bi bi-calendar2-check"></i><span>Daily Customer Sales</span></a>@endcan
                 <a href="{{ route('price-check.index') }}" class="{{ request()->routeIs('price-check.*') ? 'is-active' : '' }}"><i class="bi bi-upc-scan"></i><span>Price Check</span></a>
                 @can('manage-invoices')<a href="{{ route('invoices.index') }}" class="{{ request()->routeIs('invoices.*') && !request()->boolean('daily_sale') ? 'is-active' : '' }}"><i class="bi bi-receipt"></i><span>Invoices</span></a>@endcan
+                @can('manage-invoices')<a href="{{ route('online-orders.index') }}" class="{{ request()->routeIs('online-orders.*') ? 'is-active' : '' }}"><i class="bi bi-bag-check"></i><span>Online Orders</span></a>@endcan
                 @can('manage-cashbox')<a href="{{ route('cashbox.index') }}" class="{{ request()->routeIs('cashbox.*') ? 'is-active' : '' }}"><i class="bi bi-cash-stack"></i><span>Cashbox</span></a>@endcan
                 @can('manage-currency')<a href="{{ route('currencies.index') }}" class="{{ request()->routeIs('currencies.*') ? 'is-active' : '' }}"><i class="bi bi-currency-exchange"></i><span>Currencies</span></a>@endcan
                 <a href="{{ route('inventory.index') }}" class="{{ request()->routeIs('inventory.*') ? 'is-active' : '' }}"><i class="bi bi-box-seam"></i><span>Inventory</span></a>
