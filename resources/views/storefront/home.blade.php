@@ -9,6 +9,11 @@
         <button class="shop-button dark">Search</button>
     </form>
 </section>
+<div class="shop-category-cards">
+    <a class="shop-category-card books" href="{{ route('storefront.home', ['type' => 'book']) }}">School books<small>Find books by title or code</small></a>
+    <a class="shop-category-card stationery" href="{{ route('storefront.home', ['type' => 'stationery']) }}">Stationery<small>Writing, drawing and classroom essentials</small></a>
+    <a class="shop-category-card school" href="{{ route('storefront.home', ['type' => 'book']) }}">Back to school<small>Build your cart for the new term</small></a>
+</div>
 <div class="shop-filters">
     <a class="shop-filter {{ $type === 'all' ? 'active' : '' }}" href="{{ route('storefront.home', ['q' => $search]) }}">All products</a>
     <a class="shop-filter {{ $type === 'book' ? 'active' : '' }}" href="{{ route('storefront.home', ['q' => $search, 'type' => 'book']) }}">Books</a>
@@ -17,6 +22,7 @@
 @if($products->isEmpty())
     <div class="shop-empty"><h2>No products found</h2><p>Try another search or browse all products.</p><a class="shop-button" href="{{ route('storefront.home') }}">Browse all</a></div>
 @else
+    <div class="shop-section-heading"><div><h2>{{ $search ? 'Search results' : 'Popular in the shop' }}</h2><p>{{ $products->count() }} products ready to order</p></div><a class="shop-filter" href="{{ route('storefront.home') }}">View all</a></div>
     <div class="shop-grid">
         @foreach($products as $product)
             <article class="shop-card">

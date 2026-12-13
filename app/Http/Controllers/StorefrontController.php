@@ -148,11 +148,13 @@ class StorefrontController extends Controller
         if ($type !== 'stationery') {
             $query = Book::query()->with('subcategory')->where('quantity', '>', 0);
             if ($search !== '') $query->where(fn ($q) => $q->where('title', 'like', '%'.$search.'%')->orWhere('code', 'like', '%'.$search.'%'));
+            $query->orderBy('title')->when($search === '', fn ($q) => $q->limit(40));
             $products = $products->merge($query->get()->map(fn ($product) => $this->productData($product, 'book')));
         }
         if ($type !== 'book') {
             $query = Stationery::query()->with('subcategory')->where('quantity', '>', 0);
             if ($search !== '') $query->where(fn ($q) => $q->where('name', 'like', '%'.$search.'%')->orWhere('code', 'like', '%'.$search.'%'));
+            $query->orderBy('name')->when($search === '', fn ($q) => $q->limit(40));
             $products = $products->merge($query->get()->map(fn ($product) => $this->productData($product, 'stationery')));
         }
 
