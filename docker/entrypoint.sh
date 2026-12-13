@@ -22,4 +22,8 @@ if [ "${RUN_MIGRATIONS_ON_START:-false}" = "true" ]; then
     php artisan migrate --force
 fi
 
+if [ "${ENSURE_ADMIN_ON_START:-false}" = "true" ]; then
+    php artisan app:ensure-admin
+fi
+
 exec "$@"

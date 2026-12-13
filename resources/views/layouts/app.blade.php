@@ -389,6 +389,7 @@
                     @endif
                 @endcan
                 @can('manage-books')<a href="{{ route('books.index') }}" class="{{ request()->routeIs('books.*', 'bookSubcategories.*', 'book-education.*') ? 'is-active' : '' }}"><i class="bi bi-journal-bookmark"></i><span>Books</span></a>@endcan
+                @can('manage-books')<a href="{{ route('book-lists.index') }}" class="{{ request()->routeIs('book-lists.*') ? 'is-active' : '' }}"><i class="bi bi-list-check"></i><span>School Book Lists</span></a>@endcan
                 @can('manage-stationery')<a href="{{ route('stationeries.index') }}" class="{{ request()->routeIs('stationeries.*', 'stationery-subcategories.*') ? 'is-active' : '' }}"><i class="bi bi-pencil-square"></i><span>Stationery</span></a>@endcan
                 @if(config('features.unified_product_catalog'))
                     @can('view-unified-catalog')<a href="{{ route('products.catalog') }}" class="{{ request()->routeIs('products.*') ? 'is-active' : '' }}"><i class="bi bi-grid-3x3-gap"></i><span>Unified Catalog</span></a>@endcan

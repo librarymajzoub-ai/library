@@ -141,7 +141,7 @@ function Open-LoginDesktop {
         return
     }
 
-    Start-Process -FilePath $Url | Out-Null
+    throw "Google Chrome launcher script not found: $loginLauncher"
 }
 
 $resolvedProjectRoot = (Resolve-Path -LiteralPath $ProjectRoot).Path

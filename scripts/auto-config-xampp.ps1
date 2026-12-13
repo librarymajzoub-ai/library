@@ -392,13 +392,27 @@ function Open-AppInBrowser {
         return
     }
 
-    Write-Info "Opening browser at $Url"
+    $chromeCandidates = @(
+        'C:\Program Files\Google\Chrome\Application\chrome.exe',
+        'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
+        (Join-Path $env:LOCALAPPDATA 'Google\Chrome\Application\chrome.exe')
+    )
+    $chromePath = $chromeCandidates |
+        Where-Object { Test-Path -LiteralPath $_ } |
+        Select-Object -First 1
+
+    if (-not $chromePath) {
+        Write-WarnMessage "Google Chrome was not found; the application URL was not opened."
+        return
+    }
+
+    Write-Info "Opening Google Chrome at $Url"
     Start-Sleep -Seconds $DelaySeconds
 
     try {
-        Start-Process -FilePath $Url | Out-Null
+        Start-Process -FilePath $chromePath -ArgumentList $Url | Out-Null
     } catch {
-        Write-WarnMessage "Failed to open browser automatically: $($_.Exception.Message)"
+        Write-WarnMessage "Failed to open Google Chrome automatically: $($_.Exception.Message)"
     }
 }
 

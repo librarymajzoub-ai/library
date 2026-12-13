@@ -8,7 +8,10 @@
             <h1 class="h2 mb-2">Schools &amp; Classes</h1>
             <p class="text-muted mb-0">Add the choices that staff can select on each book.</p>
         </div>
-        <a href="{{ route('books.index') }}" class="btn btn-outline-secondary">Back to Books</a>
+        <div class="d-flex gap-2">
+            <a href="{{ route('book-lists.index') }}" class="btn btn-success">Organize Book Lists</a>
+            <a href="{{ route('books.index') }}" class="btn btn-outline-secondary">Back to Books</a>
+        </div>
     </div>
 
     @if(session('success'))

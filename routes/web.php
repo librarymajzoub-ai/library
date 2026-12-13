@@ -210,6 +210,25 @@ Route::middleware('auth')->group(function () {
         ->middleware('can:manage-books')
         ->name('book-education.classes.destroy');
 
+    Route::get('book-lists', [\App\Http\Controllers\BookListController::class, 'index'])
+        ->middleware('can:manage-books')
+        ->name('book-lists.index');
+    Route::post('book-lists', [\App\Http\Controllers\BookListController::class, 'store'])
+        ->middleware('can:manage-books')
+        ->name('book-lists.store');
+    Route::get('book-lists/{bookList}/print', [\App\Http\Controllers\BookListController::class, 'print'])
+        ->middleware('can:manage-books')
+        ->name('book-lists.print');
+    Route::get('book-lists/{bookList}/items', [\App\Http\Controllers\BookListController::class, 'items'])
+        ->middleware('can:manage-invoices')
+        ->name('book-lists.items');
+    Route::put('book-lists/{bookList}', [\App\Http\Controllers\BookListController::class, 'update'])
+        ->middleware('can:manage-books')
+        ->name('book-lists.update');
+    Route::delete('book-lists/{bookList}', [\App\Http\Controllers\BookListController::class, 'destroy'])
+        ->middleware('can:manage-books')
+        ->name('book-lists.destroy');
+
     /*
     |--------------------------------------------------------------------------
     | STATIONERY SUBCATEGORIES

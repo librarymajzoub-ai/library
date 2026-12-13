@@ -55,7 +55,7 @@ $shortcut = $shell.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = $powershellPath
 $shortcut.Arguments = ($arguments -join ' ')
 $shortcut.WorkingDirectory = $resolvedProjectRoot
-$shortcut.Description = 'Auto reconnect the Library project on Windows startup'
+$shortcut.Description = 'Auto reconnect the Library project and open it in Google Chrome on Windows startup'
 if (Test-Path -LiteralPath $iconPath) {
     $shortcut.IconLocation = $iconPath
 }

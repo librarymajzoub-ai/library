@@ -3,18 +3,12 @@ services:
     name: al-maaref-library
     runtime: docker
     region: frankfurt
-    plan: starter
+    plan: free
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /up
-    preDeployCommand: php artisan migrate --force
-    initialDeployHook: php artisan app:ensure-admin
     autoDeployTrigger: commit
     numInstances: 1
-    disk:
-      name: library-files
-      mountPath: /var/www/html/storage/app
-      sizeGB: 1
     envVars:
       - key: APP_NAME
         value: Al Maaref Majzoub Library
@@ -52,6 +46,10 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: background
+      - key: RUN_MIGRATIONS_ON_START
+        value: "true"
+      - key: ENSURE_ADMIN_ON_START
+        value: "true"
       - key: FILESYSTEM_DISK
         value: local
 
@@ -60,4 +58,4 @@ databases:
     databaseName: al_maaref_library
     user: al_maaref_library
     region: frankfurt
-    plan: basic-256mb
+    plan: free

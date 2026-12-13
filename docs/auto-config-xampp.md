@@ -41,7 +41,7 @@ Fastest option:
 scripts\create-startup-reconnect-shortcut.cmd
 ```
 
-That creates a Windows Startup shortcut that runs the reconnect flow automatically after login.
+That creates a Windows Startup shortcut that runs the reconnect flow automatically after login and opens the Library login in Google Chrome. Chrome must be installed in its standard Windows location. The startup launcher does not fall back to Microsoft Edge or another default browser.
 
 Manual option: put a shortcut to this file in the Windows Startup folder:
 

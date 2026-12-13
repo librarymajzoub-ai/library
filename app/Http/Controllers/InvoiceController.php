@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\RebuildInventoryCosting;
 use App\Models\Book;
 use App\Models\BookCollection;
+use App\Models\BookList;
 use App\Models\BookSubcategory;
 use App\Models\CashboxTransaction;
 use App\Models\Currency;
@@ -345,6 +346,12 @@ class InvoiceController extends Controller
             'suppliers' => $this->eligibleSupplierOptions(),
             'bookSubcategories' => BookSubcategory::query()->orderBy('name')->get(['id', 'name']),
             'stationerySubcategories' => StationerySubcategory::query()->orderBy('name')->get(['id', 'name']),
+            'bookLists' => BookList::query()
+                ->with(['school', 'bookClass'])
+                ->withCount('items')
+                ->orderBy('book_school_id')
+                ->orderBy('book_class_id')
+                ->get(),
             'usd' => $this->resolveUsdCurrency(),
             'inventoryDraft' => $inventoryDraft,
             'inventorySessionId' => $inventorySessionId,
@@ -452,7 +459,14 @@ class InvoiceController extends Controller
             'usd',
             'canUseProductUnits',
             'invoiceBackUrl'
-        ));
+        ) + [
+            'bookLists' => BookList::query()
+                ->with(['school', 'bookClass'])
+                ->withCount('items')
+                ->orderBy('book_school_id')
+                ->orderBy('book_class_id')
+                ->get(),
+        ]);
     }
 
     public function show(Request $request, Invoice $invoice)

@@ -228,6 +228,29 @@
                 {{-- SECTION 02: Add Item --}}
                 <div class="section-block">
                     <div class="section-label"><span>02</span> ADD ITEM</div>
+                    @if(($bookLists ?? collect())->isNotEmpty())
+                        <div class="border rounded p-3 mb-3" style="background:rgba(25,135,84,.06);">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-lg-8">
+                                    <label class="field-label" for="bookListSelect">School book list</label>
+                                    <select id="bookListSelect" class="inv-select">
+                                        <option value="">Select a school / class list...</option>
+                                        @foreach($bookLists as $bookList)
+                                            <option value="{{ $bookList->id }}">{{ $bookList->name ?: $bookList->school->name.' / '.$bookList->bookClass->name }} ({{ $bookList->items_count }} books)</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-lg-4">
+                                    <button type="button" id="loadBookListBtn" class="btn btn-success w-100">Add list to invoice</button>
+                                </div>
+                            </div>
+                            <div id="bookListStatus" class="small text-muted mt-2" aria-live="polite">The list adds regular editable invoice rows. Shared books increase the existing quantity; you can change quantities or remove any row.</div>
+                        </div>
+                    @else
+                        <div class="alert alert-light border mb-3 py-2 small">
+                            No school book lists are saved yet. <a href="{{ route('book-lists.index') }}">Organize a school book list</a> first, then it can be added here.
+                        </div>
+                    @endif
                     <div class="mb-3">
                         <label class="d-flex align-items-start gap-2" style="cursor:pointer; max-width:760px;">
                             <input type="checkbox" id="autoAddBarcode" class="form-check-input mt-1" checked>
@@ -1555,6 +1578,7 @@ const canCreateInventoryItems = @json(auth()->user()->can('create-inventory-item
 const preferredCustomerId = @json($preferredCustomerId ?? null);
 const bookSubcategories = @json(($bookSubcategories ?? collect())->values());
 const stationerySubcategories = @json(($stationerySubcategories ?? collect())->values());
+const bookListItemsUrlTemplate = @json(url('/book-lists/BOOK_LIST_ID/items'));
 
 /* =======================================================
    DOM REFERENCES
@@ -1563,6 +1587,9 @@ const invoiceForm = document.getElementById('invoiceForm');
 const invoiceTypeSelect  = document.getElementById('invoice_type');
 const customerSelect     = document.getElementById('customer_id');
 const supplierSelect     = document.getElementById('supplier_select');
+const bookListSelect     = document.getElementById('bookListSelect');
+const loadBookListBtn    = document.getElementById('loadBookListBtn');
+const bookListStatus     = document.getElementById('bookListStatus');
 
 const singleItemCode          = document.getElementById('single-item-code');
 const singleItemDesc          = document.getElementById('single-item-desc');
@@ -3179,6 +3206,7 @@ function autoAddItem(item, options = {}) {
     loadPriceDifference(item.id, item.type);
     markRecentlyAutoAddedQuery(options.matchedQuery ?? item.code ?? '');
     const unit = getDefaultUnitForItem(item);
+    const requestedQty = Math.max(Number(options.quantity ?? 1), 1);
 
     const type = invoiceTypeSelect.value;
     const salePriceValue = Number(unit.sale_price ?? item.sale_price ?? 0);
@@ -3203,13 +3231,13 @@ function autoAddItem(item, options = {}) {
         saleCellContent     = `<input type="number" step="0.0001" name="items[${index}][sale_price]" value="${salePriceValue.toFixed(3)}" class="inv-input item-price text-end">`;
     }
 
-    const rowTotal = type.includes('sale') ? salePriceValue : purchasePriceValue;
+    const rowTotal = requestedQty * (type.includes('sale') ? salePriceValue : purchasePriceValue);
 
     tr.innerHTML = `
         <td>${renderItemDescriptionCell(item.desc, item.code, index, item.id, item.type, item.subcategory, item.remaining_stock, unit.name, unit.multiplier)}</td>
         <td>${item.subcategory}</td>
         <td>
-            <input type="number" name="items[${index}][quantity]" value="1"
+            <input type="number" name="items[${index}][quantity]" value="${requestedQty}"
                 class="item-qty">
         </td>
         <td>${renderRowUnitControl(item, unit.name)}</td>
@@ -3258,6 +3286,108 @@ function autoAddItem(item, options = {}) {
     revealInvoiceRow(tr);
     refocusCodeInput({ preserveViewport: true });
 }
+
+function mergeBookListEducation(item) {
+    const existing = findItem(item.id, item.type);
+    if (!existing) return;
+
+    cacheItem({
+        ...existing,
+        schools: Array.from(new Set([...(existing.schools || []), ...(item.schools || [])])),
+        grades: Array.from(new Set([...(existing.grades || []), ...(item.grades || [])])),
+    });
+}
+
+function adjustExistingBookListItem(item) {
+    const row = Array.from(document.querySelectorAll('.item-row')).find((candidate) => {
+        const itemId = candidate.querySelector('input[name$="[item_id]"]')?.value;
+        const itemType = candidate.querySelector('input[name$="[item_type]"]')?.value;
+        const multiplier = Number(candidate.querySelector('input[name$="[unit_multiplier]"]')?.value || 1);
+
+        return itemId == item.id && itemType === item.type && multiplier === 1;
+    });
+
+    if (!row) return false;
+
+    const quantityInput = row.querySelector('input[name$="[quantity]"]');
+    if (!quantityInput) return false;
+
+    const currentQuantity = Number(quantityInput.value || 0);
+    const addedQuantity = Math.max(Number(item.quantity || 1), 1);
+    quantityInput.value = String(currentQuantity + addedQuantity);
+    quantityInput.dispatchEvent(new Event('input', { bubbles: true }));
+    mergeBookListEducation(item);
+
+    return true;
+}
+
+async function addSelectedBookList() {
+    const listId = bookListSelect?.value;
+    if (!listId) {
+        if (bookListStatus) bookListStatus.textContent = 'Select a school / class list first.';
+        return;
+    }
+
+    const type = invoiceTypeSelect?.value || '';
+    if (!type) {
+        alert('Select an invoice type first.');
+        return;
+    }
+    if (type.includes('sale') && !customerSelect?.value) {
+        alert('Select a customer before adding a school book list.');
+        customerSelect?.focus();
+        return;
+    }
+    if (type.includes('purchase') && !supplierSelect?.value) {
+        alert('Select a supplier before adding a school book list.');
+        supplierSelect?.focus();
+        return;
+    }
+
+    const originalLabel = loadBookListBtn?.textContent;
+    if (loadBookListBtn) {
+        loadBookListBtn.disabled = true;
+        loadBookListBtn.textContent = 'Loading...';
+    }
+    if (bookListStatus) bookListStatus.textContent = 'Loading books...';
+
+    try {
+        const url = bookListItemsUrlTemplate.replace('BOOK_LIST_ID', encodeURIComponent(listId));
+        const response = await fetch(url, { headers: { Accept: 'application/json' } });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.message || 'Could not load this book list.');
+
+        let added = 0;
+        let adjusted = 0;
+        (payload.items || []).forEach((item) => {
+            if (adjustExistingBookListItem(item)) {
+                adjusted++;
+                return;
+            }
+            autoAddItem(item, { quantity: item.quantity || 1 });
+            added++;
+        });
+        calculateTotals();
+        refreshOutOfStockNotice();
+        applyZebraColors();
+
+        const listName = payload.name || 'book list';
+        if (bookListStatus) {
+            bookListStatus.textContent = `${listName}: ${added} new book${added === 1 ? '' : 's'} added${adjusted ? `, ${adjusted} shared book${adjusted === 1 ? '' : 's'} quantity adjusted` : ''}. Edit quantities or remove rows as needed.`;
+        }
+        bookListSelect.value = '';
+    } catch (error) {
+        if (bookListStatus) bookListStatus.textContent = error.message || 'Could not load this book list.';
+        alert(error.message || 'Could not load this book list.');
+    } finally {
+        if (loadBookListBtn) {
+            loadBookListBtn.disabled = false;
+            loadBookListBtn.textContent = originalLabel || 'Add list to invoice';
+        }
+    }
+}
+
+loadBookListBtn?.addEventListener('click', addSelectedBookList);
 
 /* =======================================================
    ADD ITEM BUTTON (ADMIN)
