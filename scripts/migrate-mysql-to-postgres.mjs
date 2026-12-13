@@ -138,6 +138,14 @@ function normalize(value, dataType) {
 
 async function resetSequences(client, tables) {
     for (const table of tables) {
+        const { rows: idColumns } = await client.query(`
+            SELECT 1
+            FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = $1 AND column_name = 'id'
+            LIMIT 1
+        `, [table]);
+        if (!idColumns.length) continue;
+
         const { rows } = await client.query(`SELECT pg_get_serial_sequence('public.${table.replaceAll("'", "''")}', 'id') AS sequence`);
         const sequence = rows[0]?.sequence;
         if (!sequence) continue;
