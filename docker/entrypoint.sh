@@ -23,7 +23,11 @@ if [ "${RUN_MIGRATIONS_ON_START:-false}" = "true" ]; then
 fi
 
 if [ "${ENSURE_ADMIN_ON_START:-false}" = "true" ]; then
-    php artisan app:ensure-admin
+    if [ -n "${ADMIN_EMAIL:-}" ] && [ -n "${ADMIN_PASSWORD:-}" ]; then
+        php artisan app:ensure-admin
+    else
+        echo "WARNING: ADMIN_EMAIL and ADMIN_PASSWORD are not configured; skipping administrator initialization."
+    fi
 fi
 
 exec "$@"
