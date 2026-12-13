@@ -21,3 +21,22 @@ This project includes a Docker-based Render Blueprint in [`render.yaml`](../rend
 - SMTP ports are unavailable on the free web service. Keep `MAIL_MAILER=log` unless an external mail provider is configured over an allowed connection.
 
 For permanent library data, upgrade the database before the 30-day expiry and use durable object storage for uploaded book images/files.
+
+## Copy the local XAMPP database
+
+The Render database starts empty. Use the external database URL from Render's
+Postgres **Connect** panel; never commit it or paste it into source control.
+
+From PowerShell on the local XAMPP computer:
+
+```powershell
+$env:TARGET_DATABASE_URL = 'postgresql://USER:PASSWORD@EXTERNAL_HOST:5432/DATABASE?sslmode=require'
+C:\xampp\php\php.exe -d extension=pdo_pgsql scripts/migrate-mysql-to-postgres.php
+C:\xampp\php\php.exe -d extension=pdo_pgsql scripts/migrate-mysql-to-postgres.php --apply
+Remove-Item Env:TARGET_DATABASE_URL
+```
+
+The first command is preview-only. The `--apply` command replaces destination
+application data with the local MySQL data, leaves migrations and transient
+session/cache/job tables alone, and resets PostgreSQL ID sequences. Take a
+backup/export before applying it.
