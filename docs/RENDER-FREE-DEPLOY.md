@@ -31,12 +31,15 @@ From PowerShell on the local XAMPP computer:
 
 ```powershell
 $env:TARGET_DATABASE_URL = 'postgresql://USER:PASSWORD@EXTERNAL_HOST:5432/DATABASE?sslmode=require'
-C:\xampp\php\php.exe -d extension=pdo_pgsql scripts/migrate-mysql-to-postgres.php
-C:\xampp\php\php.exe -d extension=pdo_pgsql scripts/migrate-mysql-to-postgres.php --apply
+npm.cmd install --no-save --package-lock=false mysql2 pg
+node scripts/migrate-mysql-to-postgres.mjs
+node scripts/migrate-mysql-to-postgres.mjs --apply
 Remove-Item Env:TARGET_DATABASE_URL
 ```
 
 The first command is preview-only. The `--apply` command replaces destination
 application data with the local MySQL data, leaves migrations and transient
 session/cache/job tables alone, and resets PostgreSQL ID sequences. Take a
-backup/export before applying it.
+backup/export before applying it. The PHP version at
+`scripts/migrate-mysql-to-postgres.php` is also available when the local
+PostgreSQL client supports Render's TLS/SNI requirement.
