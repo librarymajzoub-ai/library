@@ -4,6 +4,7 @@ namespace Tests\Feature\Storefront;
 
 use App\Models\Book;
 use App\Models\OnlineOrder;
+use App\Models\Stationery;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -20,11 +21,24 @@ class StorefrontTest extends TestCase
             'quantity' => 10,
             'sale_price' => 12.5,
         ]);
+        $stationery = Stationery::query()->create([
+            'code' => 'ST-001',
+            'name' => 'Blue Notebook',
+            'quantity' => 8,
+            'sale_price' => 3.25,
+        ]);
 
         $this->get(route('storefront.home'))
             ->assertOk()
             ->assertSee('Mathematics Grade 3')
             ->assertSee('Add to cart');
+
+        $this->get(route('storefront.index', ['type' => 'book']))
+            ->assertSee('Mathematics Grade 3')
+            ->assertDontSee('Blue Notebook');
+        $this->get(route('storefront.index', ['type' => 'stationery']))
+            ->assertSee('Blue Notebook')
+            ->assertDontSee('Mathematics Grade 3');
 
         $this->post(route('storefront.cart.add'), [
             'type' => 'book',

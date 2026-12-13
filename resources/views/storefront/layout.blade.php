@@ -82,15 +82,15 @@
     <div class="shop-topbar">School books, stationery and learning essentials · Order online for staff confirmation</div>
     <header class="shop-header">
         <nav class="shop-nav">
-            <a class="shop-brand" href="{{ route('storefront.home') }}">Al Maaref <span>Library</span></a>
-            <form class="shop-header-search" method="GET" action="{{ route('storefront.home') }}"><input name="q" value="{{ request('q') }}" placeholder="Search books, stationery and codes..." aria-label="Search shop"><button aria-label="Search">⌕</button></form>
+            <a class="shop-brand" href="{{ route('storefront.index') }}">Al Maaref <span>Library</span></a>
+            <form class="shop-header-search" method="GET" action="{{ route('storefront.index') }}"><input name="q" value="{{ request('q') }}" placeholder="Search books, stationery and codes..." aria-label="Search shop"><button aria-label="Search">⌕</button></form>
             <div class="shop-links">
-                <a href="{{ route('storefront.home') }}">Shop</a>
+                <a href="{{ route('storefront.index') }}">Shop</a>
                 <a href="{{ route('login') }}">Staff login</a>
                 <a class="shop-cart" href="{{ route('storefront.cart') }}">Cart ({{ collect(session('storefront_cart', []))->sum('quantity') }})</a>
             </div>
         </nav>
-        <div class="shop-category-nav"><div class="shop-category-links"><a href="{{ route('storefront.home') }}">All products</a><a href="{{ route('storefront.home', ['type' => 'book']) }}">School books</a><a href="{{ route('storefront.home', ['type' => 'stationery']) }}">Stationery</a><a href="{{ route('storefront.cart') }}">Cart &amp; checkout</a></div></div>
+        <div class="shop-category-nav"><div class="shop-category-links"><a href="{{ route('storefront.index') }}">All products</a><a href="{{ route('storefront.index', ['type' => 'book']) }}">School books</a><a href="{{ route('storefront.index', ['type' => 'stationery']) }}">Stationery</a><a href="{{ route('storefront.cart') }}">Cart &amp; checkout</a></div></div>
     </header>
     <main class="shop-main">
         @if(session('success')) <div class="shop-alert">{{ session('success') }}</div> @endif

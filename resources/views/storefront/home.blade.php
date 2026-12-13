@@ -4,25 +4,25 @@
 <section class="shop-hero">
     <h1>Everything students need, in one place.</h1>
     <p>Browse school books and stationery, add what you need to your cart, and send your order request to our team.</p>
-    <form class="shop-search" method="GET" action="{{ route('storefront.home') }}">
+    <form class="shop-search" method="GET" action="{{ route('storefront.index') }}">
         <input name="q" value="{{ $search }}" placeholder="Search by book title, product name, or code..." aria-label="Search products">
         <button class="shop-button dark">Search</button>
     </form>
 </section>
 <div class="shop-category-cards">
-    <a class="shop-category-card books" href="{{ route('storefront.home', ['type' => 'book']) }}">School books<small>Find books by title or code</small></a>
-    <a class="shop-category-card stationery" href="{{ route('storefront.home', ['type' => 'stationery']) }}">Stationery<small>Writing, drawing and classroom essentials</small></a>
-    <a class="shop-category-card school" href="{{ route('storefront.home', ['type' => 'book']) }}">Back to school<small>Build your cart for the new term</small></a>
+    <a class="shop-category-card books" href="{{ route('storefront.index', ['type' => 'book']) }}">School books<small>Find books by title or code</small></a>
+    <a class="shop-category-card stationery" href="{{ route('storefront.index', ['type' => 'stationery']) }}">Stationery<small>Writing, drawing and classroom essentials</small></a>
+    <a class="shop-category-card school" href="{{ route('storefront.index', ['type' => 'book']) }}">Back to school<small>Build your cart for the new term</small></a>
 </div>
 <div class="shop-filters">
-    <a class="shop-filter {{ $type === 'all' ? 'active' : '' }}" href="{{ route('storefront.home', ['q' => $search]) }}">All products</a>
-    <a class="shop-filter {{ $type === 'book' ? 'active' : '' }}" href="{{ route('storefront.home', ['q' => $search, 'type' => 'book']) }}">Books</a>
-    <a class="shop-filter {{ $type === 'stationery' ? 'active' : '' }}" href="{{ route('storefront.home', ['q' => $search, 'type' => 'stationery']) }}">Stationery</a>
+    <a class="shop-filter {{ $type === 'all' ? 'active' : '' }}" href="{{ route('storefront.index', $search !== '' ? ['q' => $search] : []) }}">All products</a>
+    <a class="shop-filter {{ $type === 'book' ? 'active' : '' }}" href="{{ route('storefront.index', array_filter(['q' => $search, 'type' => 'book'])) }}">Books</a>
+    <a class="shop-filter {{ $type === 'stationery' ? 'active' : '' }}" href="{{ route('storefront.index', array_filter(['q' => $search, 'type' => 'stationery'])) }}">Stationery</a>
 </div>
 @if($products->isEmpty())
-    <div class="shop-empty"><h2>No products found</h2><p>Try another search or browse all products.</p><a class="shop-button" href="{{ route('storefront.home') }}">Browse all</a></div>
+    <div class="shop-empty"><h2>No products found</h2><p>Try another search or browse all products.</p><a class="shop-button" href="{{ route('storefront.index') }}">Browse all</a></div>
 @else
-    <div class="shop-section-heading"><div><h2>{{ $search ? 'Search results' : 'Popular in the shop' }}</h2><p>{{ $products->count() }} products ready to order</p></div><a class="shop-filter" href="{{ route('storefront.home') }}">View all</a></div>
+    <div class="shop-section-heading"><div><h2>{{ $search ? 'Search results' : ($type === 'book' ? 'School books' : ($type === 'stationery' ? 'Stationery' : 'Popular in the shop')) }}</h2><p>{{ $products->count() }} products ready to order</p></div><a class="shop-filter" href="{{ route('storefront.index') }}">View all</a></div>
     <div class="shop-grid">
         @foreach($products as $product)
             <article class="shop-card">
